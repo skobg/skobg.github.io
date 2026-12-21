@@ -41,6 +41,18 @@
     .mt-progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 6px 0; }
     .mt-progress > span { display: block; height: 100%; width: 0; background: #2563eb; transition: width .2s; }
     .muted { color: var(--muted); font-size: 12px; }
+    /* Table from screenshot (SFM-503) */
+    #ocr-tool [hidden] { display: none !important; }
+    .ocr-grid-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .ocr-grid-bar .ocr-sep { width: 12px; }
+    .ocr-join-rows { display: inline-flex !important; align-items: center; gap: 5px; margin: 0 0 0 8px !important; font-weight: normal; font-size: 13px; }
+    .ocr-join-rows input { width: auto !important; margin: 0 !important; }
+    .ocr-grid-wrap { overflow: auto; max-height: 520px; border: 1px solid var(--border); border-radius: 4px; }
+    #ocr-grid { border-collapse: collapse; font-size: 13px; }
+    #ocr-grid td { border: 1px solid #cbd5e1; padding: 3px 6px; min-width: 40px; vertical-align: top; white-space: pre-wrap; }
+    #ocr-grid td:focus { outline: 2px solid #2563eb; outline-offset: -2px; background: #eff6ff; }
+    #ocr-grid td.merged { background: #fefce8; }
+    #ocr-grid th { background: #f1f5f9; color: var(--muted); font-weight: normal; font-size: 11px; padding: 2px 6px; border: 1px solid #cbd5e1; }
     #pcc-text { width: 100%; min-height: 220px; font-family: Consolas, monospace; font-size: 13px; box-sizing: border-box; }
     .pcc-removed { margin: 4px 0 0; max-height: 160px; overflow: auto; font-size: 12px; color: #9b2c2c;
                    background: #fef2f2; border: 1px solid #fecaca; border-radius: 4px; padding: 6px; white-space: pre-wrap; }
@@ -88,10 +100,13 @@
     on this page -- or drop an image here, or choose a file. The text is recognised in this browser (Tesseract); the
     image is not sent anywhere and nothing is stored.</p>
     <div class="filters">
+        <div style="flex:0 0 190px;"><label for="ocr-mode">Result</label>
+            <select id="ocr-mode" title="Table: rows and columns for Excel (SFM-503)"><option value="text">Text</option>
+                <option value="table">Table (for Excel)</option></select></div>
         <div style="flex:0 0 220px;"><label for="ocr-lang">Language</label>
             <select id="ocr-lang"><option value="eng">English</option><option value="deu">German</option>
                 <option value="eng+deu" selected>English + German</option></select></div>
-        <div style="flex:0 0 260px;"><label for="ocr-layout">Layout</label>
+        <div style="flex:0 0 260px;" id="ocr-layout-box"><label for="ocr-layout">Layout</label>
             <select id="ocr-layout"><option value="3">Automatic (columns, blocks)</option>
                 <option value="6">One block of text</option><option value="4">One column, lines of different size</option>
                 <option value="7">A single line</option><option value="11">Scattered text (e.g. a diagram)</option></select></div>
@@ -102,18 +117,35 @@
     <div class="muted" id="ocr-status">Ready.</div>
     <div class="mt-cols">
         <div><img id="ocr-image" alt="" hidden></div>
-        <div>
+        <div id="ocr-text-pane">
             <textarea id="ocr-text" placeholder="The recognised text appears here -- you can edit it."></textarea>
             <p style="margin:6px 0 0;"><button type="button" id="ocr-copy">Copy text</button>
                 <button type="button" id="ocr-join" class="secondary" title="Joins the lines of each paragraph (screenshots break lines at the window's edge); empty lines stay">Join lines</button>
                 <button type="button" id="ocr-again" class="secondary" title="Recognise the image again, e.g. with another language or layout">Recognise again</button>
                 <span class="muted" id="ocr-conf"></span></p>
         </div>
+    </div><div id="ocr-table-pane" hidden>
+        <p class="muted" style="margin:8px 0 4px;">The table as recognised -- <b>check every cell</b> (recognition can
+        misread a letter or a digit) and type into a cell to correct it. A merged cell spans several columns.</p>
+        <div class="ocr-grid-bar">
+            <button type="button" id="ocr-xlsx">Download .xlsx</button>
+            <button type="button" id="ocr-copy-table" class="secondary" title="Paste into an open Excel sheet">Copy for Excel</button>
+            <span class="ocr-sep"></span>
+            <button type="button" class="secondary" id="ocr-row-add" title="A new row below the cell you are in">+ Row</button>
+            <button type="button" class="secondary" id="ocr-row-del" title="Delete the row of the cell you are in">&minus; Row</button>
+            <button type="button" class="secondary" id="ocr-col-add" title="A new column right of the cell you are in">+ Column</button>
+            <button type="button" class="secondary" id="ocr-col-del" title="Delete the column of the cell you are in">&minus; Column</button>
+            <button type="button" class="secondary" id="ocr-merge" title="Merge the cell you are in with the cell to its right">Merge &rarr;</button>
+            <button type="button" class="secondary" id="ocr-split" title="Split a merged cell into single cells">Split</button>
+            <label class="ocr-join-rows" title="A line whose first cell is empty continues the row above (a cell wrapped over two lines). Untick for tables that leave first cells empty on purpose."><input type="checkbox" id="ocr-join-rows" checked> Join wrapped lines</label>
+        </div>
+        <div class="ocr-grid-wrap"><table id="ocr-grid"></table></div>
     </div>
 </div>
+<script src="js/table_ocr.js"></script>
 <script src="js/mini_tools.js"></script>
 </main>
     <footer>Text recognition with Tesseract (tesseract.js, Apache-2.0) in your browser -- nothing is uploaded or stored.
-        Version 2026.12.21 (build dbb9fa614233) &middot; from the Integrity Workbench Mini Tools</footer>
+        Version 2026.12.21 (build 46a95ae23411) &middot; from the Integrity Workbench Mini Tools</footer>
 </body>
 </html>
